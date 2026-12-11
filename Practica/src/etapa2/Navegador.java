@@ -24,33 +24,63 @@ import Stack.Stack;
  *          adelante -> b ; visitar d -> cantidadAdelante 0 ; historialAtras = [b, a]
  */
 public class Navegador<P> {
-	// TODO: completar
+	
+	private LinkedStack<P> atras;
+	private LinkedStack<P> adelante;
+	private P actual;
 
 	public Navegador() {
-		// TODO: completar
+		
+		atras = new LinkedStack<>();
+		adelante = new LinkedStack<>();
+		actual = null;
 	}
 
 	public void visitar(P p) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (actual != null ) { atras.push(actual); }
+		actual = p;
+		while (!adelante.isEmpty()) {
+			adelante.pop();
+		}
 	}
 
 	public P atras() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( atras.isEmpty() ) { throw new MyException("error"); }
+		else {
+			adelante.push(actual);
+			actual = atras.pop();
+		}
+		return actual;
 	}
 
 	public P adelante() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( adelante.isEmpty() ) { throw new MyException("error"); }
+		else {
+			atras.push(actual);
+			actual = adelante.pop();
+		}
+		return actual;
 	}
 
 	public P actual() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return actual;
 	}
 
 	public LinkedList<P> historialAtras() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		LinkedList<P> resultado = new LinkedList<>();
+		LinkedStack<P> aux = new LinkedStack<>();
+		while ( !atras.isEmpty() ) {
+			P p = atras.pop();
+			resultado.addLast(p);
+			aux.push(p);
+		}
+		while (!aux.isEmpty()) {
+			atras.push(aux.pop());
+		}
+		return resultado;
 	}
 
 	public int cantidadAdelante() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return adelante.size();
 	}
 }

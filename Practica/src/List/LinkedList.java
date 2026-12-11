@@ -1,5 +1,7 @@
 package List;
 
+import queue.MyException;
+
 public class LinkedList<E> implements List<E> {
 	private Node<E> head;
 	private int size;
@@ -163,7 +165,13 @@ public class LinkedList<E> implements List<E> {
 	 * OJO: nada de "return" adentro del while ni break: la cátedra usa bandera.
 	 */
 	public boolean contiene(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		Node<E> aux = head;
+		boolean encontrado = false;
+		while (aux != null && !encontrado) {
+			if (aux.getElement().equals(x)) { encontrado = true; }
+			else { aux = aux.getNext(); }
+		}
+		return encontrado;
 	}
 
 	/*
@@ -181,7 +189,18 @@ public class LinkedList<E> implements List<E> {
 	 *   Dibujá los nodos en papel antes de escribir el código.
 	 */
 	public void eliminar(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( head == null ) { throw new MyException("No se encuentra"); }
+		if ( head.getElement().equals(x) ) { removeFirst(); }
+		else {
+			Node<E> ant = head;
+			while ( ant.getNext() != null && !ant.getNext().getElement().equals(x) ) {
+				ant = ant.getNext();
+			}
+			if( ant.getNext() == null ) { throw new MyException("No se encuentra"); }
+			else { ant.setNext(ant.getNext().getNext()); 
+				size--;
+			}
+		}
 	}
 
 	/*
@@ -197,7 +216,15 @@ public class LinkedList<E> implements List<E> {
 	 *   Orden: O(n), una sola pasada.
 	 */
 	public void invertir() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		Node<E> ant = null;
+		Node<E> act = head;
+		while (act != null ) {
+			Node<E> sig = act.getNext();
+			act.setNext(ant);
+			ant = act;
+			act = sig;
+		}
+		head = ant;
 	}
 
 }

@@ -16,29 +16,50 @@ import queue.Queue;
  * Ejemplo: push 1,2,3 -> pop 3 ; top 2 ; push 4 -> pop 4 ; pop 2 ; pop 1 ; pop -> error
  */
 public class PilaConColas<E> implements Stack<E> {
-	// TODO: completar
+
+	private LinkedQueue<E> cola1;
+	private LinkedQueue<E> cola2;
 
 	public PilaConColas() {
-		// TODO: completar
+		cola1 = new LinkedQueue<>();
+		cola2 = new LinkedQueue<>();
 	}
 
 	public void push(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if( cola1.isEmpty() ) { cola1.enqueue(x);
+			while (!cola2.isEmpty()) {
+				cola1.enqueue(cola2.dequeue());
+			}
+		 }
+		else { cola2.enqueue(x);
+			while (!cola1.isEmpty()) {
+				cola2.enqueue(cola1.dequeue());
+			}
+		 }
+
 	}
 
 	public E pop() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( cola1.isEmpty() ){
+			return cola2.dequeue();
+		}
+		else { return cola1.dequeue(); }
 	}
 
 	public E top() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( cola1.isEmpty() ){
+			return cola2.front();
+		}
+		else return cola1.front();
 	}
 
 	public boolean isEmpty() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( cola1.isEmpty() ) { return cola2.isEmpty(); }
+		else return cola1.isEmpty();
 	}
 
 	public int size() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( cola1.isEmpty() ) { return cola2.size(); }
+		else return cola1.size();
 	}
 }

@@ -17,33 +17,40 @@ import Stack.Stack;
  * Ejemplo: push 3,1,5,5,2 -> max 5 ; pop (2) -> max 5 ; pop (5) -> max 5 ; pop (5) -> max 3
  */
 public class PilaConMaximo<E extends Comparable<E>> implements Stack<E> {
-	// TODO: completar
+
+	private LinkedStack<E> datos;
+	private LinkedStack<E> maximos;
 
 	public PilaConMaximo() {
-		// TODO: completar
+		datos = new LinkedStack<>();
+		maximos = new LinkedStack<>();
 	}
 
 	public void push(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		datos.push(x);
+		if (maximos.isEmpty()) { maximos.push(x); }
+		else if ( x.compareTo(maximos.top()) >= 0) { maximos.push(x); }
 	}
 
 	public E pop() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		E p = datos.pop();
+		if ( p.equals(maximos.top()) ){ maximos.pop(); }
+		return p;
 	}
 
 	public E top() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return datos.top();
 	}
 
 	public E max() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return maximos.top();
 	}
 
 	public boolean isEmpty() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return datos.isEmpty();
 	}
 
 	public int size() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return datos.size();
 	}
 }

@@ -1,6 +1,7 @@
 package abb;
 
 import java.util.Comparator;
+import List.LinkedList;
 
 import queue.MyException;
 public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
@@ -249,9 +250,10 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	}
 	private int nivelAux(NodoABB<E> n, E x) {
 		if ( n.getElemento() == null ) { throw new MyException("No se encuentra en el Arbol"); }
-		if ( comp.compare(x, n.getElemento()) == 0) { return 0; }
-		if ( comp.compare(x, n.getElemento()) > 1) { return nivelAux(n.getDer(), x); }
-		if ( comp.compare(x, n.getElemento()) < 1) { return nivelAux(n.getIzq(), x); }
+		int c = comp.compare(x, n.getElemento());
+		if ( c == 0) { return 0; }
+		if ( c > 0) { return 1 + nivelAux(n.getDer(), x); }
+		else { return 1 + nivelAux(n.getIzq(), x); }
 	}
 
 	/*
@@ -262,10 +264,13 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	 *   (Math.max se puede usar: es java.lang, no java.util)
 	 */
 	public int altura() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (raiz.getElemento() == null) {return -1;}
+		if (raiz.getDer().getElemento() == null && raiz.getIzq().getElemento() == null) {return 0;}
+		return alturaAux(raiz);
 	}
 	private int alturaAux(NodoABB<E> n) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( n.getElemento() == null ) { return -1; }
+		return 1 + Math.max(alturaAux(n.getIzq()), alturaAux(n.getDer()));
 	}
 
 	/*
@@ -278,17 +283,28 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	 *   (in-orden = izquierda, YO, derecha)
 	 */
 	public List.LinkedList<E> inordenLista() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		LinkedList<E> salida = new LinkedList<E>();
+		inordenAux(raiz, salida);
+		return salida;
 	}
 	private void inordenAux(NodoABB<E> n, List.LinkedList<E> salida) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (n.getElemento() != null){ 
+			inordenAux(n.getIzq(), salida);
+			salida.addLast(n.getElemento());
+			inordenAux(n.getDer(), salida);
+		}
 	}
 
 	// ---------- ETAPA 2 - Ejercicio 8 (pistas cortas) ----------
 
 	/** 8a) maximo(): el mayor. MyException si está vacío. Pista: espejo de minimo. */
 	public E maximo() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if ( raiz.getElemento() == null ) { throw new MyException("Arbol vacio"); }
+		return maximoAux( raiz );
+	}
+	private E maximoAux( NodoABB<E> n){
+		if ( n.getDer().getElemento() == null ) { return n.getElemento(); }
+		return maximoAux(n.getDer());
 	}
 
 	/**
@@ -297,7 +313,19 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	 *        NO bajes a la derecha si el nodo es > b.
 	 */
 	public int contarEnRango(E a, E b) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return contarEnRangoAux( raiz, a, b);
+	}
+	private int contarEnRangoAux(NodoABB<E> n, E a, E b ){
+		
+		if ( n.getElemento() == null ) { return 0; }
+		int compareA = comp.compare(n.getElemento(), a);
+		int compareB = comp.compare(n.getElemento(), b);
+
+		if ( compareA < 0) { return contarEnRangoAux( n.getDer(), a, b); }
+		if ( compareB > 0) { return contarEnRangoAux( n.getIzq(), a, b); }
+
+		return 1 + contarEnRangoAux(n.getIzq(), a, b) + contarEnRangoAux(n.getDer(), a, b);
+
 	}
 
 	/**
