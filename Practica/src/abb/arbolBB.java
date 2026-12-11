@@ -1,0 +1,321 @@
+package abb;
+
+import java.util.Comparator;
+
+import queue.MyException;
+public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
+	protected NodoABB<E> raiz;
+	protected int size;
+	protected Comparator<E> comp;
+	//CONSTRUCTOR
+	public arbolBB(Comparator<E> comp) { 
+		raiz = new NodoABB<E>(null,null); 
+		size = 0;
+		this.comp = comp;
+	}
+	
+	//PARA BUSCAR UN ELEMENTO
+	public boolean pertenece( E elemento ) { 
+		return buscar(elemento).getElemento() != null; 
+	}
+	private NodoABB<E> buscar( E elemento ) {
+		return buscarAux( elemento, raiz );
+	}
+	private NodoABB<E> buscarAux( E elemento, NodoABB<E> nodov ) {
+		 if( nodov.getElemento() == null ) 
+			 return nodov;
+		 else{
+			 int c = comp.compare( elemento, nodov.getElemento() );
+			 if( c == 0 ) return nodov;
+			 else 
+				 if( c < 0 ) 
+					 return buscarAux( elemento, nodov.getIzq() );
+				 else 
+					 return buscarAux( elemento, nodov.getDer() );
+		 }
+	}
+	
+	//PARA INSERTAR UN ELEMENTO
+	public void insertar( E elemento ) {
+		NodoABB<E> nodov = buscar( elemento );
+		if( nodov.getElemento() == null ) {
+			nodov.setElemento( elemento );
+			nodov.setIzq( new NodoABB<E>( null, nodov ) );
+			nodov.setDer( new NodoABB<E>( null, nodov ) );
+			size++;
+		}
+		else {
+			throw new MyException("Elemento repetido");
+		}
+	}
+	
+	//La solución anterior es más simple pero podía ir por la alternativa
+	//insertar alternativo recursivo como lo vimos en clase:
+	public void insertar2( E elemento ) {
+		insertarAux( elemento, raiz ); 
+	}
+	private void insertarAux( E elemento, NodoABB<E> nodov ) {
+		if( nodov.getElemento() == null ) {
+			nodov.setElemento( elemento ); size++;
+			nodov.setIzq( new NodoABB<E>( null, nodov ) );
+			nodov.setDer( new NodoABB<E>( null, nodov ) );
+		} 
+		else {
+			int c = comp.compare( elemento, nodov.getElemento() );
+			if( c == 0 ) { throw new MyException("Elemento repetido"); }
+			else 
+				if( c < 0 ) 
+					insertarAux( elemento, nodov.getIzq() );
+				else 
+					insertarAux( elemento, nodov.getDer() );
+		}
+	}
+	 
+	//PARA ELIMINAR UN ELEMENTO
+	// retorna null si no pudo eliminar a k, retorna k si la pudo eliminar
+	public E eliminar( E elemento ) {
+		NodoABB<E> p = buscar( elemento );
+		if( p.getElemento() != null ) {
+			E eliminado = p.getElemento();
+			eliminarAux( p );
+			size--;
+			return eliminado;
+		} 
+		else 
+			return null;
+	}
+	private boolean isExternal( NodoABB<E> p ) { 
+		return p.getIzq().getElemento() == null && p.getDer().getElemento() == null; 
+	}
+	private boolean soloTieneHijoIzquierdo( NodoABB<E> p ) {
+		return p.getIzq().getElemento() != null &&  p.getDer().getElemento() == null;
+	}
+	private boolean soloTieneHijoDerecho( NodoABB<E> p ) {
+		return p.getDer().getElemento() != null && p.getIzq().getElemento() == null;
+	}
+	
+	private void eliminarAux( NodoABB<E> p ) {
+		if( isExternal(p) ) {  // p es hoja: Convertir el nodo en un dummy y soltar sus hijos dummy.
+			p.setElemento( null );  
+			p.setIzq( null );  
+			p.setDer( null );
+		}
+		else {  // p no es hoja
+			if( soloTieneHijoIzquierdo(p) ) {
+				// Enganchar al padre de p con el hijo izquierdo de p
+				if( p.getPadre().getIzq() == p ) // p es el hijo izquierdo de su padre
+					p.getPadre().setIzq( p.getIzq() );  // el hijo izq del padre de p es ahora el hijo de p
+				else // p es el hijo derecho de su padre
+					p.getPadre().setDer( p.getIzq() ); // el hijo derecho del padre de p es el hijo de p
+				p.getIzq().setPadre( p.getPadre() ); // Ahora el padre del hijo izq de p es su abuelo
+			} 
+			else 
+				if( soloTieneHijoDerecho(p) ) {
+					// Enganchar al padre de p con el hijo derecho de p
+					if( p.getPadre().getIzq() == p ) // p es hijo izquierdo de su padre
+						p.getPadre().setIzq( p.getDer() ); // el hijo izq del padre de p es el hijo de p
+					else
+						p.getPadre().setDer( p.getDer() ); // el hijo derecho del padre de p es el hijo de p
+					p.getDer().setPadre( p.getPadre() ); // Ahora el padre del hijo der. de p es su abuelo
+				} 
+				else { // p tiene dos hijos: seteo como rótulo de p al rótulo del sucesor inorder de p.
+					p.setElemento( eliminarMinimo( p.getDer() ) );
+				}
+		}	
+	}
+	
+	// Elimina el nodo con elemento mínimo del subárbol que tiene como raíz a p
+	// El mínimo rótulo del subárbol que tiene como raíz a p es el rótulo del primer nodo que 
+	// encuentro yendo a la izquierda que no tiene hijo izquierdo 
+	private E eliminarMinimo( NodoABB<E> p ) {
+		if( p.getIzq().getElemento() == null ) {  // El hijo izquierdo de p es un dummy
+			E aRetornar = p.getElemento();  // salvo el rótulo a devolver
+			if( p.getDer().getElemento() == null ) { // p es hoja (pues sus hijos son dummy)
+				p.setElemento( null ); // Convierto a p en dummy haciendo nulo su rótulo
+				p.setIzq( null ); // y desenganchando sus dos hijos dummy
+				p.setDer( null );
+			} 
+			else { 
+				// p solo tiene hijo derecho (xq no tiene izquierdo)
+				// Engancho al padre de p con el hijo derecho de p.
+				// Seguro tiene que ser el hijo derecho de su padre.
+				p.getPadre().setIzq( p.getDer() );
+				p.getDer().setPadre( p.getPadre() );
+			}
+			return aRetornar;
+		} 
+		else { // Si p tiene hijo izquierdo, entonces p.getRotulo() no es el mínimo.
+			// El mínimo tiene que estar en el subárbol izquierdo
+			return eliminarMinimo( p.getIzq() );
+		}
+	
+	}
+
+	//un método para mostrar el árbol
+	public String toString() {
+		return preorder( raiz );
+	}
+	private String inorder( NodoABB<E> nodov ) {
+		if( nodov.getElemento() != null ) {
+			return "(" + inorder( nodov.getIzq()) + nodov.getElemento() + inorder( nodov.getDer() ) + ")";
+		}	 
+		else return "";
+	}
+	private String preorder( NodoABB<E> nodov ) {
+		if( nodov.getElemento() != null ) {
+			return "(" + nodov.getElemento() + preorder(nodov.getIzq()) + preorder(nodov.getDer()) + ")";
+		}	 
+		else return "";
+	}
+	private String postorder( NodoABB<E> nodov ) {
+		if( nodov.getElemento() != null ) {
+			return "(" + postorder(nodov.getIzq()) + postorder(nodov.getDer()) + nodov.getElemento() + ")";
+		}	 
+		else return "";
+	}
+	
+
+	// =====================================================================
+	// ====================  MIS EJERCICIOS  ===============================
+	// =====================================================================
+	// Acá sos IMPLEMENTADOR: usás raiz y los nodos.
+	// RECORDÁ: este ABB usa nodos DUMMY. Un "hijo vacío" NO es null: es un nodo
+	// con getElemento() == null. Por eso el caso base casi siempre es:
+	//        if (nodo.getElemento() == null) ...
+	//
+	// Árbol de prueba (el del parcial): insertando 20,16,64,6,18,37,78,17,50,98,60
+	//
+	//                 20                 nivel 0
+	//              /      \
+	//           16          64           nivel 1
+	//          /  \        /   \
+	//         6    18    37     78       nivel 2
+	//             /        \      \
+	//           17          50     98    nivel 3
+	//                         \
+	//                          60        nivel 4
+
+	// ---------- ETAPA 1 - Ejercicio 3 (guiado, RECURSIVO) ----------
+	// Patrón: un método público que llama a uno privado "Aux" que recibe el nodo.
+
+	/*
+	 * 3a) minimo(): el menor elemento. MyException si está vacío.
+	 * PASOS:
+	 *   1) si raiz.getElemento() == null -> throw new MyException(...)   (usá List.MyException)
+	 *   2) return minimoAux(raiz);
+	 * minimoAux(n):
+	 *   caso base:    si n.getIzq().getElemento() == null -> n es el más chico -> return n.getElemento()
+	 *   caso general: return minimoAux(n.getIzq())
+	 * Orden: O(h). Balanceado O(log n); degenerado O(n).
+	 */
+	public E minimo() {
+		if (raiz.getElemento() == null ) {throw new MyException("Arbol vacio"); }
+		return minimoAux( raiz );
+	}
+	private E minimoAux(NodoABB<E> n) {
+		if( n.getIzq().getElemento() == null ){ return n.getElemento(); }
+		return minimoAux(n.getIzq());
+	}
+
+	/*
+	 * 3b) contarHojas(): cantidad de hojas (0 si está vacío).
+	 * contarHojasAux(n):
+	 *   caso base 1: n es dummy -> 0
+	 *   caso base 2: n es hoja (sus dos hijos son dummy) -> 1      (tip: ya existe isExternal(n))
+	 *   caso general: contarHojasAux(izq) + contarHojasAux(der)
+	 * Orden: O(n) siempre: visita todos los nodos (balanceado o no).
+	 */
+	public int contarHojas() {
+		return contarHojasAux( raiz );
+	}
+	private int contarHojasAux(NodoABB<E> n) {
+		if ( n.getElemento() == null ) { return  0; }
+		if ( n.getIzq().getElemento() == null && n.getDer().getElemento() == null ) { return 1; }
+		return contarHojasAux(n.getIzq()) + contarHojasAux(n.getDer());
+
+	}
+
+	/*
+	 * 3c) nivel(x): nivel de x (raíz = 0). MyException si x no está.
+	 * nivelAux(n, x):
+	 *   caso base 1: n dummy -> x no está -> throw
+	 *   caso base 2: comp.compare(x, n.getElemento()) == 0 -> 0
+	 *   caso general: si x es menor -> 1 + nivelAux(izq, x); si no -> 1 + nivelAux(der, x)
+	 *   (el "1 +" es el escalón que bajé)
+	 * Orden: O(h). Balanceado O(log n); degenerado O(n).
+	 */
+	public int nivel(E x) {
+		return nivelAux( raiz, x);
+	}
+	private int nivelAux(NodoABB<E> n, E x) {
+		if ( n.getElemento() == null ) { throw new MyException("No se encuentra en el Arbol"); }
+		if ( comp.compare(x, n.getElemento()) == 0) { return 0; }
+		if ( comp.compare(x, n.getElemento()) > 1) { return nivelAux(n.getDer(), x); }
+		if ( comp.compare(x, n.getElemento()) < 1) { return nivelAux(n.getIzq(), x); }
+	}
+
+	/*
+	 * 3d) altura(): en ARISTAS. Vacío = -1, solo raíz = 0. (el de prueba da 4)
+	 * alturaAux(n):
+	 *   caso base: n dummy -> -1
+	 *   caso general: 1 + max(alturaAux(izq), alturaAux(der))
+	 *   (Math.max se puede usar: es java.lang, no java.util)
+	 */
+	public int altura() {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+	private int alturaAux(NodoABB<E> n) {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+	/*
+	 * 3e) inordenLista(): LinkedList NUEVA con los elementos de menor a mayor.
+	 *     (devolver una lista nueva = "no exponer la estructura interna")
+	 * PASOS:
+	 *   1) crear LinkedList<E> salida;  2) inordenAux(raiz, salida);  3) return salida;
+	 * inordenAux(n, salida):
+	 *   si n no es dummy: inordenAux(izq) ; salida.addLast(n.getElemento()) ; inordenAux(der)
+	 *   (in-orden = izquierda, YO, derecha)
+	 */
+	public List.LinkedList<E> inordenLista() {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+	private void inordenAux(NodoABB<E> n, List.LinkedList<E> salida) {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+	// ---------- ETAPA 2 - Ejercicio 8 (pistas cortas) ----------
+
+	/** 8a) maximo(): el mayor. MyException si está vacío. Pista: espejo de minimo. */
+	public E maximo() {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+	/**
+	 * 8b) contarEnRango(a, b): cuántos elementos hay en [a, b].
+	 * Pista: NO bajes a la izquierda si el nodo es < a (ahí todo es más chico),
+	 *        NO bajes a la derecha si el nodo es > b.
+	 */
+	public int contarEnRango(E a, E b) {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+	/**
+	 * 8c) sucesor(x): el MENOR elemento que es estrictamente MAYOR que x (x puede no estar).
+	 *     null si no hay. Sin recorrer todo el árbol: O(h).
+	 * Pista: bajá como en una búsqueda. Cada vez que vas a la IZQUIERDA, el nodo
+	 *        actual es un candidato (es mayor que x). Te quedás con el último candidato.
+	 */
+	public E sucesor(E x) {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+	/**
+	 * 8d) porNiveles(): "20 16 64 6 18 37 78 17 50 98 60" (separados por un espacio, sin espacio al final).
+	 * Pista: recorrido en ANCHO con una cola de la cátedra (queue.LinkedQueue) de NODOS.
+	 */
+	public String porNiveles() {
+		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+	}
+
+}
