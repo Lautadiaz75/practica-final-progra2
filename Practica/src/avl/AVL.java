@@ -310,6 +310,7 @@ public class AVL<E extends Comparable<E>> implements AVLTDA<E> {
 
 	/** maximo(): el mayor elemento, o null si está vacío. Pista: siempre a la derecha. */
 	public E maximo() {
+		if ( raiz.getElemento() == null ) { return null; }
 		return maximoAux(raiz);
 	}
 	
@@ -342,7 +343,16 @@ public class AVL<E extends Comparable<E>> implements AVLTDA<E> {
 	 *        lo agregás si a <= nodo <= b, bajás a la derecha solo si nodo < b.
 	 */
 	public List.LinkedList<E> rango(E a, E b) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		List.LinkedList<E> res = new List.LinkedList<>();
+		rangoAux(raiz, a, b, res);
+		return res;
+	}
+
+	private void rangoAux(NodoAVL<E> n, E a, E b, List.LinkedList<E> res){
+		if (n.getElemento() == null) { return; }
+		if( comp.compare(n.getElemento(), a) > 0 ) { rangoAux(n.getIzq(), a, b, res);}
+		if( comp.compare(a, n.getElemento()) <= 0 && comp.compare(n.getElemento(), b) <= 0) { res.addLast(n.getElemento());}
+		if( comp.compare(n.getElemento(), b) < 0 ) { rangoAux(n.getDer(), a, b, res);}
 	}
 
 }

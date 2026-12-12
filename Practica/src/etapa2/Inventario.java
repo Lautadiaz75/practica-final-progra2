@@ -24,37 +24,41 @@ import avl.AVL;
  *        usá new abb.DefaultComparator<P>()
  */
 public class Inventario<P extends Comparable<P>> {
-	// TODO: completar
+
+	private AVL<P> productos;
 
 	public Inventario() {
-		// TODO: completar
+		productos = new AVL<>(new abb.DefaultComparator<P>());
 	}
 
 	public void agregar(P p) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (productos.pertenece(p)) { throw new MyException("Ya existe un producto con ese código"); }
+		productos.insertar(p);
 	}
 
 	public P quitar(P ref) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (!productos.pertenece(ref)) { throw new MyException("No se encuentra el producto"); }
+		return productos.eliminar(ref);
 	}
 
 	public P buscar(P ref) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return productos.obtener(ref);
 	}
 
 	public P masAlto() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		if (productos.maximo() == null) { throw new MyException("Sin productos"); }
+		return productos.maximo();
 	}
 
 	public P anteriorOIgual(P ref) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return productos.piso(ref);
 	}
 
 	public LinkedList<P> entre(P a, P b) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return productos.rango(a, b);
 	}
 
 	public int cantidad() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return productos.size();
 	}
 }
