@@ -305,12 +305,17 @@ public class AVL<E extends Comparable<E>> implements AVLTDA<E> {
 	 * Pista: ya existe buscar(x) (privado), que devuelve el nodo o un dummy.
 	 */
 	public E obtener(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return buscar(x).getElemento();
 	}
 
 	/** maximo(): el mayor elemento, o null si está vacío. Pista: siempre a la derecha. */
 	public E maximo() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		return maximoAux(raiz);
+	}
+	
+	private E maximoAux( NodoAVL<E> n){
+		if (n.getDer().getElemento() == null ){ return n.getElemento(); }
+		return maximoAux(n.getDer());
 	}
 
 	/**
@@ -319,7 +324,16 @@ public class AVL<E extends Comparable<E>> implements AVLTDA<E> {
 	 *        es candidato (es <= x). Si encontrás x exacto, es ese.
 	 */
 	public E piso(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		E candidato = null;
+		NodoAVL<E> n = raiz;
+		while (n.getElemento() != null ) {
+			if (comp.compare(n.getElemento(), x) <= 0){
+				candidato = n.getElemento();
+				n = n.getDer();
+			}
+			else { n = n.getIzq(); }
+		}
+		return candidato;
 	}
 
 	/**

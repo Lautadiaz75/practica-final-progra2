@@ -2,7 +2,7 @@ package abb;
 
 import java.util.Comparator;
 import List.LinkedList;
-
+import queue.LinkedQueue;
 import queue.MyException;
 public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	protected NodoABB<E> raiz;
@@ -335,7 +335,18 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	 *        actual es un candidato (es mayor que x). Te quedás con el último candidato.
 	 */
 	public E sucesor(E x) {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
+		E candidato = null;
+		NodoABB<E> n = raiz;
+		while ( n.getElemento() != null ) {
+			if (comp.compare(n.getElemento(), x) > 0){
+				candidato = n.getElemento();
+				n = n.getIzq();
+			}
+			else {
+				n = n.getDer();
+			}
+		}
+		return candidato;
 	}
 
 	/**
@@ -343,7 +354,21 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 	 * Pista: recorrido en ANCHO con una cola de la cátedra (queue.LinkedQueue) de NODOS.
 	 */
 	public String porNiveles() {
-		throw new RuntimeException("PENDIENTE"); // <- borrá esta línea y escribí tu código
-	}
 
+		if ( raiz.getElemento() == null ) { return ""; }
+		StringBuilder sb = new StringBuilder();
+
+		LinkedQueue<NodoABB<E>> porNiveles = new LinkedQueue<>();
+
+		porNiveles.enqueue(raiz);
+
+		while (!porNiveles.isEmpty()) {
+			NodoABB<E> actual = porNiveles.dequeue();
+			if (sb.length() > 0) { sb.append(" "); }
+			sb.append(actual.getElemento());
+			if (actual.getIzq().getElemento() != null) { porNiveles.enqueue(actual.getIzq());}
+			if (actual.getDer().getElemento() != null) { porNiveles.enqueue(actual.getDer());}
+		}
+		return sb.toString();
+	}
 }
