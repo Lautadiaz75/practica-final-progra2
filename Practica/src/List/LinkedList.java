@@ -227,4 +227,52 @@ public class LinkedList<E> implements List<E> {
 		head = ant;
 	}
 
+	public void eliminarRepetidos(){
+		Node<E> actual = head;
+		while (actual != null) {
+			Node<E> anterior = actual;
+			while (anterior.getNext() != null ) {
+				if (anterior.getNext().getElement().equals(actual.getElement())){
+					Node<E> aEliminar = anterior.getNext();
+					anterior.setNext(aEliminar.getNext());
+					size--;
+				}
+				else{ anterior = anterior.getNext(); }
+			}
+			actual = actual.getNext();
+		}
+	}
+
+	public LinkedList<E> sublista(int desde, int hasta){
+		if (desde < 0 || hasta >= size || desde > hasta) { throw new MyException("Rango no valido"); }
+		LinkedList<E> salida = new LinkedList<E>();
+		Node<E> aux = head;
+		int i = 0;
+		while (i <= hasta) {
+			if (i >= desde){
+				salida.addLast(aux.getElement());
+			}
+			aux = aux.getNext();
+			i++;
+		}
+		return salida;
+	}
+
+	public boolean esCapicua(){
+		Stack.LinkedStack<E> pila = new Stack.LinkedStack<E>();
+		Node<E> aux = head;
+		while (aux != null) {
+			pila.push(aux.getElement());
+			aux = aux.getNext();
+		}
+		aux = head;
+		boolean capicua = true;
+		while (aux != null && capicua) {
+			if (!aux.getElement().equals(pila.pop()))
+				capicua = false;
+			aux = aux.getNext();
+		}
+		return capicua;
+	}
+
 }
