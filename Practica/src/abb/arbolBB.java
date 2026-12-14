@@ -371,4 +371,62 @@ public class arbolBB<E extends Comparable<E>> implements ABBTDA<E> {
 		}
 		return sb.toString();
 	}
+
+	// ---------- SIMULACRO 2 - Ejercicio 1 ----------
+
+	// contarEnNivel(k): cantidad de nodos en el nivel k (0 = raíz).
+	// Orden: O(n) en el peor caso (si k es el último nivel visito casi todo);
+	// nunca baja más allá del nivel k. Igual en balanceado y degenerado: O(n).
+	public int contarEnNivel(int k) {
+		return contarEnNivelAux(raiz, k);
+	}
+	private int contarEnNivelAux(NodoABB<E> n, int k) {
+		if (n.getElemento() == null || k < 0)
+			return 0;
+		if (k == 0)
+			return 1;
+		return contarEnNivelAux(n.getIzq(), k - 1) + contarEnNivelAux(n.getDer(), k - 1);
+	}
+
+	// camino(x): lista desde la raíz hasta x inclusive. MyException si x no está.
+	// Orden: O(h) para bajar + O(h^2) por los addLast de la cátedra (cada uno recorre la lista).
+	// Balanceado: O(log^2 n); degenerado: O(n^2). (Con addFirst + recursión a la vuelta sería O(h)).
+	public List.LinkedList<E> camino(E x) {
+		List.LinkedList<E> salida = new List.LinkedList<E>();
+		caminoAux(raiz, x, salida);
+		return salida;
+	}
+	private void caminoAux(NodoABB<E> n, E x, List.LinkedList<E> salida) {
+		if (n.getElemento() == null)
+			throw new List.MyException("El elemento " + x + " no pertenece al árbol");
+		salida.addLast(n.getElemento());
+		int c = comp.compare(x, n.getElemento());
+		if (c < 0)
+			caminoAux(n.getIzq(), x, salida);
+		else if (c > 0)
+			caminoAux(n.getDer(), x, salida);
+	}
+
+	// kEsimo(k): el k-ésimo menor (k = 1 es el mínimo). MyException si k < 1 o k > size.
+	// Recorro in-orden contando; corto cuando lo encuentro.
+	// Orden: O(n) peor caso (k = size), balanceado o no. (Sin tamaños en los nodos no se puede mejor).
+	public E kEsimo(int k) {
+		if (k < 1 || k > size)
+			throw new List.MyException("k fuera de rango: " + k);
+		int[] contador = { 0 };  // arreglo de 1 para poder modificarlo dentro de la recursión
+		return kEsimoAux(raiz, k, contador);
+	}
+	private E kEsimoAux(NodoABB<E> n, int k, int[] contador) {
+		if (n.getElemento() == null)
+			return null;
+		E res = kEsimoAux(n.getIzq(), k, contador);
+		if (res == null) {
+			contador[0]++;
+			if (contador[0] == k)
+				res = n.getElemento();
+			else
+				res = kEsimoAux(n.getDer(), k, contador);
+		}
+		return res;
+	}
 }

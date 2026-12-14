@@ -1,5 +1,7 @@
 # Práctica para el final de Programación 2
 
+> **Para el final:** abrí [GUIA_FINAL.md](GUIA_FINAL.md), un índice de qué ejercicio resuelto usar para cada tipo de consigna, la API de la cátedra y los moldes.
+
 Todo está armado sobre **el código de ayuda 2026 del profe**, que es el que vas a tener en el final, con correctores automáticos. Se avanza de más guiado a menos guiado.
 
 ---

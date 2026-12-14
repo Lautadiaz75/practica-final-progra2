@@ -355,4 +355,19 @@ public class AVL<E extends Comparable<E>> implements AVLTDA<E> {
 		if( comp.compare(n.getElemento(), b) < 0 ) { rangoAux(n.getDer(), a, b, res);}
 	}
 
+	// ---------- SIMULACRO 2 - Ejercicio 2 (lo usa ConjuntoAVL) ----------
+
+	// inorden(): LinkedList NUEVA con todos los elementos ordenados. O(n) (más los addLast).
+	public List.LinkedList<E> inorden() {
+		List.LinkedList<E> salida = new List.LinkedList<E>();
+		inordenAux(raiz, salida);
+		return salida;
+	}
+	private void inordenAux(NodoAVL<E> n, List.LinkedList<E> salida) {
+		if (n.getElemento() != null) {
+			inordenAux(n.getIzq(), salida);
+			salida.addLast(n.getElemento());
+			inordenAux(n.getDer(), salida);
+		}
+	}
 }
